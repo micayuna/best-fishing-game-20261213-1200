@@ -34,11 +34,11 @@
   };
 
   var SPOTS = [
-    { id:0, name:'Sunny Cove',   unlockCoins:0,   water:0x19c2c2, sky:0x87ceeb, sun:0xfff3b0, fog:0xbfefff,
+    { id:0, name:'Sunny Cove',   unlockCoins:0,   water:0x0f7d8c, sky:0x5f87b8, sun:0xfff3b0, fog:0xbfefff,
       desc:'Bright starter lake, perch & bluegill galore' },
-    { id:1, name:'Lotus Bay',    unlockCoins:250, water:0x12b5a5, sky:0xa8e6ff, sun:0xfff8c9, fog:0xd8f7e8,
+    { id:1, name:'Lotus Bay',    unlockCoins:250, water:0x0c7a72, sky:0x6d93b5, sun:0xfff8c9, fog:0xd8f7e8,
       desc:'Pink lotus blooms, koi & violet cichlids' },
-    { id:2, name:'Sunset Falls', unlockCoins:600, water:0x2a9dcc, sky:0xffb26b, sun:0xff8c42, fog:0xffd9a0,
+    { id:2, name:'Sunset Falls', unlockCoins:600, water:0x1c6f96, sky:0xd97b4f, sun:0xff8c42, fog:0xffd9a0,
       desc:'Golden-hour waterfall, salmon & moonfish' }
   ];
 

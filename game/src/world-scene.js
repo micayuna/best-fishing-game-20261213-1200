@@ -32,25 +32,25 @@
   function seeded(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
 
   function buildSkyAndLights() {
-    scene.background = new THREE.Color(0x87ceeb);
-    scene.fog = new THREE.Fog(0xbfefff, 55, 110);
-    hemiLight = new THREE.HemisphereLight(0xffffff, 0x3a9d5c, 0.95);
+    scene.background = new THREE.Color(0x5f87b8);
+    scene.fog = new THREE.Fog(0x8fa8c8, 55, 110);
+    hemiLight = new THREE.HemisphereLight(0xcfd8ec, 0x2a6b45, 0.62);
     scene.add(hemiLight);
-    sunLight = new THREE.DirectionalLight(0xfff2cc, 0.95);
-    sunLight.position.set(18, 26, 10);
+    sunLight = new THREE.DirectionalLight(0xffd9a3, 0.58);
+    sunLight.position.set(18, 17, 10);
     scene.add(sunLight);
     // Sun with rays
     sunMesh = new THREE.Group();
-    var core = sphere(2.4, 0xffd60a, 0, 0, 0, sunMesh, 16);
-    core.material = new THREE.MeshBasicMaterial({ color: 0xffd60a });
-    var halo = sphere(3.2, 0xffe66d, 0, 0, -0.4, sunMesh, 16);
-    halo.material = new THREE.MeshBasicMaterial({ color: 0xffe66d, transparent: true, opacity: 0.45 });
+    var core = sphere(2.1, 0xf2a541, 0, 0, 0, sunMesh, 16);
+    core.material = new THREE.MeshBasicMaterial({ color: 0xf2a541 });
+    var halo = sphere(2.8, 0xf7c873, 0, 0, -0.4, sunMesh, 16);
+    halo.material = new THREE.MeshBasicMaterial({ color: 0xf7c873, transparent: true, opacity: 0.32 });
     for (var i = 0; i < 8; i++) {
-      var ray = box(0.35, 1.6, 0.1, 0xffd60a, Math.cos(i * Math.PI / 4) * 3.6, Math.sin(i * Math.PI / 4) * 3.6, -0.2, sunMesh);
-      ray.material = new THREE.MeshBasicMaterial({ color: 0xffd60a });
+      var ray = box(0.35, 1.3, 0.1, 0xf2a541, Math.cos(i * Math.PI / 4) * 3.6, Math.sin(i * Math.PI / 4) * 3.6, -0.2, sunMesh);
+      ray.material = new THREE.MeshBasicMaterial({ color: 0xf2a541 });
       ray.rotation.z = i * Math.PI / 4 + Math.PI / 2;
     }
-    sunMesh.position.set(-19, 15, -34);
+    sunMesh.position.set(-19, 11.5, -34);
     scene.add(sunMesh);
     // Puffy clouds
     for (var c = 0; c < 9; c++) {
@@ -58,7 +58,7 @@
       var puffs = 3 + Math.floor(seeded(c) * 3);
       for (var p = 0; p < puffs; p++) {
         var s = sphere(1 + seeded(c * 10 + p) * 1.1, 0xffffff, p * 1.5 - puffs * 0.7, seeded(p + c) * 0.5, 0, cloud, 10);
-        s.material = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        s.material = new THREE.MeshBasicMaterial({ color: 0xd8c6bd });
         s.scale.y = 0.62;
       }
       cloud.position.set(-30 + c * 7.5 + seeded(c * 3) * 3, 13 + seeded(c * 7) * 5, -30 - seeded(c) * 8);
@@ -88,28 +88,28 @@
   }
 
   function buildGroundAndLake() {
-    var grass = new THREE.Mesh(new THREE.CircleGeometry(46, 40), mat(0x57cc5e));
+    var grass = new THREE.Mesh(new THREE.CircleGeometry(46, 40), mat(0x3f9e4d));
     grass.rotation.x = -Math.PI / 2; grass.position.y = -0.25; scene.add(grass);
-    var meadow = new THREE.Mesh(new THREE.CircleGeometry(30, 36), mat(0x6fd96b));
+    var meadow = new THREE.Mesh(new THREE.CircleGeometry(30, 36), mat(0x4cab57));
     meadow.rotation.x = -Math.PI / 2; meadow.position.y = -0.18; scene.add(meadow);
     // Sandy shore ring
-    var sand = new THREE.Mesh(new THREE.CircleGeometry(17.6, 44), mat(0xf4e3a1));
+    var sand = new THREE.Mesh(new THREE.CircleGeometry(17.6, 44), mat(0xd9bd7f));
     sand.rotation.x = -Math.PI / 2; sand.scale.set(1.18, 0.82, 1); sand.position.y = -0.08; scene.add(sand);
     // Clear turquoise water — fish visible swimming beneath
     waterMesh = new THREE.Mesh(
       new THREE.CircleGeometry(16.4, 48),
-      new THREE.MeshLambertMaterial({ color: 0x19c2c2, transparent: true, opacity: 0.52, flatShading: true })
+      new THREE.MeshLambertMaterial({ color: 0x0f7d8c, transparent: true, opacity: 0.58, flatShading: true })
     );
     waterMesh.rotation.x = -Math.PI / 2; waterMesh.scale.set(1.18, 0.82, 1);
     waterMesh.position.y = 0; scene.add(waterMesh);
     // Deep centre tint
     var deep = new THREE.Mesh(new THREE.CircleGeometry(10, 36),
-      new THREE.MeshLambertMaterial({ color: 0x0e8fb8, transparent: true, opacity: 0.35 }));
+      new THREE.MeshLambertMaterial({ color: 0x0a5f7d, transparent: true, opacity: 0.42 }));
     deep.rotation.x = -Math.PI / 2; deep.scale.set(1.25, 0.8, 1); deep.position.y = -0.55; scene.add(deep);
     // Animated ripple rings
     for (var i = 0; i < 22; i++) {
       var ring = new THREE.Mesh(new THREE.RingGeometry(0.5, 0.62, 24),
-        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: THREE.DoubleSide }));
+        new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.34, side: THREE.DoubleSide }));
       ring.rotation.x = -Math.PI / 2;
       var a = seeded(i * 3) * Math.PI * 2, r = 3 + seeded(i * 7) * 12;
       ring.position.set(Math.cos(a) * r * 1.1, 0.04, Math.sin(a) * r * 0.72);
@@ -357,6 +357,8 @@
     camera.position.set(0, 21, 27);
     camera.lookAt(0, 0.5, -3);
     renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.74;
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     container.appendChild(renderer.domElement);
@@ -380,15 +382,16 @@
   function applySpotPalette(spot, timePhase) {
     // timePhase: 0 morning, 1 midday, 2 afternoon/sunset tint
     var sky = new THREE.Color(spot.sky);
-    if (timePhase === 2) sky.lerp(new THREE.Color(0xff9e5e), 0.55);
-    if (timePhase === 0) sky.lerp(new THREE.Color(0xffd9a0), 0.35);
+    sky.lerp(new THREE.Color(0x51648f), 0.28);
+    if (timePhase === 2) sky.lerp(new THREE.Color(0xe07b4a), 0.6);
+    if (timePhase === 0) sky.lerp(new THREE.Color(0xe8b07d), 0.42);
     scene.background.copy(sky);
-    scene.fog.color.copy(sky).lerp(new THREE.Color(0xffffff), 0.35);
+    scene.fog.color.copy(sky).lerp(new THREE.Color(0x6b7fa6), 0.3);
     waterMesh.material.color.setHex(spot.water);
     sunMesh.position.x = timePhase === 0 ? -22 : (timePhase === 2 ? 20 : -19);
-    sunMesh.position.y = timePhase === 1 ? 17 : 11;
-    sunLight.intensity = timePhase === 2 ? 0.8 : 0.95;
-    hemiLight.intensity = timePhase === 2 ? 0.85 : 0.95;
+    sunMesh.position.y = timePhase === 1 ? 13 : 9;
+    sunLight.intensity = timePhase === 2 ? 0.5 : 0.58;
+    hemiLight.intensity = timePhase === 2 ? 0.55 : 0.62;
     waterfallGroup.visible = spot.id === 2;
   }
 
