@@ -22,7 +22,14 @@
     quests: [],
     paused: false,
     muted: false,
-    summary: null
+    summary: null,
+    combo: 0,
+    bestCombo: 0,
+    comboBonus: 0,
+    record: { name: 'Sunny Snapper', kg: 0.8 },
+    event: null,              // {kind,name,icon,timer,duration,caught,target,reward}
+    eventTimer: 26,           // seconds until the next sea event
+    eventCount: 0
   };
 
   function seedStartingLog() {
@@ -45,7 +52,8 @@
     state.quests = [
       { id: 'catch5',  text: 'Catch 5 fish today',        target: 5,   progress: 3, reward: 80,  done: false, claimed: false },
       { id: 'goldkoi', text: 'Catch a Golden Koi',        target: 1,   progress: 0, reward: 250, done: false, claimed: false },
-      { id: 'earn300', text: 'Earn 300 coins today',      target: 300, progress: 0, reward: 120, done: false, claimed: false }
+      { id: 'earn300', text: 'Earn 300 coins today',      target: 300, progress: 0, reward: 120, done: false, claimed: false },
+      { id: 'combo3',  text: 'Reach a x3 catch combo',    target: 3,   progress: 0, reward: 150, done: false, claimed: false }
     ];
   }
 
@@ -65,7 +73,42 @@
     return bait ? bait.biteSpeed : 1;
   }
   function weatherBoost() {
-    return state.weather === 'Light Rain' ? 0.35 : (state.weather === 'Breezy' ? 0.15 : 0);
+    var base = state.weather === 'Light Rain' ? 0.35 : (state.weather === 'Breezy' ? 0.15 : 0);
+    if (state.event) base += state.event.kind === 'surge' ? 0.9 : 0.55;
+    return base;
+  }
+
+  // Sea events: timed, real rewards, alternating Frenzy / Legendary Surge.
+  function startEvent() {
+    state.eventCount += 1;
+    var surge = state.eventCount % 2 === 0;
+    state.event = surge
+      ? { kind: 'surge', name: 'LEGENDARY SURGE', icon: '🌟', timer: 60, duration: 60,
+          caught: 0, target: 1, reward: 350, desc: 'Catch a RARE+ fish!' }
+      : { kind: 'frenzy', name: 'FISH FRENZY', icon: '🐟', timer: 45, duration: 45,
+          caught: 0, target: 3, reward: 200, desc: 'Catch 3 fish fast — bites are hot!' };
+    if (window.AudioSounds) window.AudioSounds.play('quest');
+    if (window.GameHooks && window.GameHooks.onEvent) window.GameHooks.onEvent(state.event);
+  }
+  function endEvent(won) {
+    var ev = state.event;
+    state.event = null;
+    state.eventTimer = 55 + Math.random() * 30;
+    if (won && ev) {
+      state.coins += ev.reward;
+      state.earnedToday += ev.reward;
+      if (window.AudioSounds) window.AudioSounds.play('coins');
+    }
+    if (window.GameHooks && window.GameHooks.onEventEnd) {
+      window.GameHooks.onEventEnd(ev, won);
+    }
+    checkQuests();
+  }
+  function onEscape() {
+    if (state.combo >= 2 && window.GameHooks && window.GameHooks.onMessage) {
+      window.GameHooks.onMessage('💔 Combo x' + state.combo + ' lost — the fish escaped!');
+    }
+    state.combo = 0;
   }
   function timeLabel() {
     if (state.dayTime < 0.3) return '🌅 Morning';
@@ -99,6 +142,30 @@
   function recordCatch(catchObj) {
     state.log.unshift(catchObj);
     state.caught += 1;
+    // Combo streak: consecutive catches pay a growing coin bonus.
+    state.combo += 1;
+    state.bestCombo = Math.max(state.bestCombo, state.combo);
+    state.comboBonus = state.combo >= 2
+      ? Math.min(160, Math.round(catchObj.value * 0.12 * (state.combo - 1))) : 0;
+    if (state.comboBonus > 0) {
+      state.coins += state.comboBonus;
+      state.earnedToday += state.comboBonus;
+    }
+    catchObj.combo = state.combo;
+    catchObj.comboBonus = state.comboBonus;
+    if (catchObj.kg > state.record.kg) {
+      state.record = { name: catchObj.name, kg: catchObj.kg };
+      catchObj.newRecord = true;
+    }
+    // Event progress
+    if (state.event) {
+      var counts = state.event.kind === 'frenzy' ||
+        ['Rare', 'Epic', 'Legendary'].indexOf(catchObj.rarity) >= 0;
+      if (counts) {
+        state.event.caught += 1;
+        if (state.event.caught >= state.event.target) endEvent(true);
+      }
+    }
     state.xp += catchObj.rarity === 'Legendary' ? 60 : catchObj.rarity === 'Epic' ? 35 :
                 catchObj.rarity === 'Rare' ? 20 : 10;
     if (state.xp >= state.level * 100) {
@@ -113,6 +180,7 @@
     state.quests.forEach(function (q) {
       if (q.id === 'catch5') q.progress = Math.min(q.target, state.caught);
       if (q.id === 'goldkoi' && catchObj.speciesId === 'goldkoi') q.progress = 1;
+      if (q.id === 'combo3') q.progress = Math.min(q.target, state.bestCombo);
     });
     checkQuests();
   }
@@ -181,6 +249,7 @@
       unsoldValue: value, coins: state.coins, level: state.level
     };
     state.day += 1;
+    state.combo = 0; state.event = null; state.eventTimer = 30;
     state.dayTime = 0.05;
     state.caught = 0;
     state.earnedToday = 0;
@@ -214,6 +283,13 @@
           : state.weather === 'Breezy' ? '🍃 A breeze ripples the lake…' : '☀️ Sunshine returns to the cove!');
       }
     }
+    if (state.event) {
+      state.event.timer -= dt;
+      if (state.event.timer <= 0) endEvent(false);
+    } else {
+      state.eventTimer -= dt;
+      if (state.eventTimer <= 0) startEvent();
+    }
     if (state.dayTime >= 1) { endDay(); return true; }
     return false;
   }
@@ -225,6 +301,6 @@
     travelToSpot: travelToSpot, nextSpot: nextSpot, spotUnlocked: spotUnlocked,
     rareBoost: rareBoost, baitSpeed: baitSpeed, weatherBoost: weatherBoost,
     timeLabel: timeLabel, timePhase: timePhase, clockLabel: clockLabel,
-    restartDay: restartDay, endDay: endDay
+    restartDay: restartDay, endDay: endDay, onEscape: onEscape, startEvent: startEvent
   };
 })();

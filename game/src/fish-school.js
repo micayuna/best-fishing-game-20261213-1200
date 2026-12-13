@@ -3,6 +3,7 @@
   'use strict';
 
   var fishes = [];
+  var jumpers = [];
   var sceneRef = null;
 
   // Build one chunky, readable low-poly fish in species colours.
@@ -66,14 +67,14 @@
   function init(scene) {
     sceneRef = scene;
     var species = window.FishData.SPECIES;
-    // Guarantee hero species are present + fill the lake with 30 fish.
-    var order = [11, 8, 3, 4, 6, 9, 2, 0, 1, 5, 7, 10];
-    for (var i = 0; i < 30; i++) {
+    // Guarantee hero species are present + fill the lake with 38 fish.
+    var order = [15, 11, 14, 8, 3, 12, 4, 13, 6, 9, 2, 0, 1, 5, 7, 10];
+    for (var i = 0; i < 38; i++) {
       var sp = species[order[i % order.length]];
-      var scale = sp.rarity === 'Legendary' ? 1.35 : (sp.rarity === 'Epic' ? 1.15 : 0.8 + (i % 4) * 0.12);
+      var scale = sp.rarity === 'Legendary' ? 1.5 : (sp.rarity === 'Epic' ? 1.28 : 0.92 + (i % 4) * 0.13);
       var mesh = buildFishMesh(sp, scale);
-      var angle = (i / 30) * Math.PI * 2 + (i % 5) * 0.4;
-      var radius = 3.5 + (i % 6) * 1.9;
+      var angle = (i / 38) * Math.PI * 2 + (i % 5) * 0.4;
+      var radius = 3.2 + (i % 7) * 1.75;
       var fish = {
         mesh: mesh, species: sp, angle: angle, radius: radius,
         speed: (0.14 + (i % 5) * 0.035) * (i % 3 === 0 ? -1 : 1),
@@ -83,6 +84,13 @@
       scene.add(mesh);
       fishes.push(fish);
     }
+    // Six leaping fish arc out of the water on a loop (frenzy energy, always alive).
+    [11, 3, 12, 9, 0, 13].forEach(function (si, j) {
+      var jm = buildFishMesh(species[si], 1.05);
+      scene.add(jm);
+      jumpers.push({ mesh: jm, cx: -9 + j * 3.6, cz: -4.5 + (j % 3) * 3.4,
+                     phase: j * 1.35, dir: j % 2 ? -1 : 1 });
+    });
   }
 
   function update(dt, t) {
@@ -117,6 +125,18 @@
       // Tail wag — faster when excited
       var wagSpeed = fish.mode === 'swim' ? 7 : 13;
       mesh.userData.tailPivot.rotation.y = Math.sin(t * wagSpeed + fish.phase) * 0.55;
+    });
+    // Leaping arcs: 1.1s airborne every ~4.4s, staggered per fish.
+    jumpers.forEach(function (j) {
+      var cycle = ((t + j.phase) % 4.4) / 1.1;
+      if (cycle < 1) {
+        j.mesh.visible = true;
+        j.mesh.position.set(j.cx + j.dir * (cycle - 0.5) * 3.2,
+          Math.sin(cycle * Math.PI) * 1.9 - 0.25, j.cz);
+        j.mesh.rotation.y = j.dir > 0 ? 0 : Math.PI;
+        j.mesh.rotation.z = (0.5 - cycle) * 1.5 * j.dir;
+        j.mesh.userData.tailPivot.rotation.y = Math.sin(t * 16) * 0.6;
+      } else j.mesh.visible = false;
     });
   }
 

@@ -73,8 +73,8 @@
   function setAim(point) {
     if (S.phase !== 'idle' && S.phase !== 'charging') return;
     // Clamp aim inside the lake ellipse
-    var x = Math.max(-16, Math.min(16, point.x));
-    var z = Math.max(-11, Math.min(10.5, point.z));
+    var x = Math.max(-19, Math.min(19, point.x));
+    var z = Math.max(-14, Math.min(7.5, point.z)); // open sea, not under the ship
     S.aimPoint.set(x, 0, z);
   }
 
@@ -101,7 +101,7 @@
     var reach = 0.55 + (S.power / 100) * 0.45 + rodLevel * 0.04;
     S.castFrom.copy(window.WorldScene.rodTipWorld());
     // Land short of the aim ring on a weak cast, right on it at full power
-    var dockBase = new THREE.Vector3(-3.2, 0, 11);
+    var dockBase = new THREE.Vector3(-2.6, 0, 6.6); // ship deck rail
     S.castTo.copy(dockBase).lerp(S.aimPoint, Math.min(1, reach));
     S.castTo.y = 0;
     S.castT = 0;
@@ -151,6 +151,7 @@
 
   function fishEscaped(reason) {
     if (hooks().onBite) hooks().onBite(false);
+    if (hooks().onEscape) hooks().onEscape();
     window.FishSchool.releaseFish(S.targetFish);
     S.targetFish = null; S.hookedSpecies = null;
     S.phase = 'idle'; S.tension = 0; S.reelProgress = 0;
@@ -183,7 +184,7 @@
   function stageLiftedCatch(species, position) {
     S.phase = 'lifted'; S.liftT = 0;
     S.bobberPos.copy(position);
-    showHeroFish(species, position, 2.1);
+    showHeroFish(species, position, 2.55);
     burstSplash(new THREE.Vector3(position.x, 0.1, position.z), 1.8);
   }
 
@@ -192,7 +193,7 @@
     S.phase = 'reeling'; S.tension = 58; S.reelProgress = 55; S.holding = true;
     S.hookedSpecies = species;
     S.bobberPos.copy(position);
-    showHeroFish(species, position.clone().add(new THREE.Vector3(0, 0.25, 0)), 1.7);
+    showHeroFish(species, position.clone().add(new THREE.Vector3(0, 0.25, 0)), 2.0);
     burstSplash(position, 1.4);
     if (hooks().onBite) hooks().onBite(true);
   }
@@ -213,6 +214,7 @@
   }
 
   function update(dt, t) {
+    if (window.WorldScene.setAnglerPose) window.WorldScene.setAnglerPose(S.phase);
     // Aim ring pulse
     var aiming = (S.phase === 'idle' || S.phase === 'charging');
     aimRing.visible = aiming; aimDot.visible = aiming;
@@ -262,7 +264,7 @@
         S.dangerTime = 0;
       }
       // Fish dragged toward the dock as progress grows; splashes while fighting
-      var dockBase = new THREE.Vector3(-3.2, 0.15, 10.6);
+      var dockBase = new THREE.Vector3(-2.6, 0.4, 6.2); // dragged to the ship
       if (S.targetFish) {
         S.targetFish.mesh.position.lerp(dockBase, dt * (0.25 + S.reelProgress / 220));
         S.bobberPos.copy(S.targetFish.mesh.position); S.bobberPos.y = 0.18;
@@ -285,7 +287,7 @@
     } else if (S.phase === 'lifted') {
       S.liftT += dt;
       if (heroFish) {
-        var target = new THREE.Vector3(-1.2, 3.1, 6.5);
+        var target = new THREE.Vector3(-2.2, 4.6, 6.4); // swung aboard
         // In screenshot staging the hero stays centre-frame; in play it swings to the dock.
         if (!S.staged) heroFish.position.lerp(target, dt * 1.6);
         heroFish.position.y += Math.sin(t * 3) * dt * 0.35;

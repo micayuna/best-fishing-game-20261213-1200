@@ -34,6 +34,16 @@
     rareBoost: function () { return window.ShopQuests.rareBoost(); },
     weatherBoost: function () { return window.ShopQuests.weatherBoost(); },
     spotId: function () { return window.ShopQuests.state.spotId; },
+    onEscape: function () { window.ShopQuests.onEscape(); refreshAll(); },
+    onEvent: function (ev) {
+      say(ev.icon + ' EVENT: ' + ev.name + ' — ' + ev.desc + ' Win +' + ev.reward + ' coins!');
+      refreshAll();
+    },
+    onEventEnd: function (ev, won) {
+      if (ev) say(won ? '🏆 Event won: ' + ev.name + ' +' + ev.reward + ' coins!'
+                      : '⏱ Event over: ' + ev.name + ' — the sea calms down.');
+      refreshAll();
+    },
     onCatch: function (catchObj) {
       window.ShopQuests.recordCatch(catchObj);
       window.HudPanels.showCatchCard(catchObj, shotMode === 1);
@@ -138,20 +148,29 @@
       st.quests[0].progress = 5; st.quests[0].done = true; st.quests[0].claimed = true;
       st.quests[1].progress = 1; st.quests[1].done = true; st.quests[1].claimed = true;
       st.quests[2].progress = 214;
+      st.quests[3].progress = 3; st.quests[3].done = true; st.quests[3].claimed = true;
+      st.combo = 3; st.bestCombo = 3;
+      st.record = { name: 'Golden Koi', kg: 2.8 };
+      st.event = { kind: 'frenzy', name: 'FISH FRENZY', icon: '🐟', timer: 32, duration: 45,
+                   caught: 2, target: 3, reward: 200, desc: 'Catch 3 fish fast — bites are hot!' };
+      st.log[0].combo = 3; st.log[0].comboBonus = 105; st.log[0].newRecord = true;
       applySpotVisuals(); refreshAll();
       window.Casting.stageLiftedCatch(window.FishData.speciesById('goldkoi'),
-        new THREE.Vector3(0.6, 3.0, -0.5));
+        new THREE.Vector3(2.8, 3.4, -0.5));
       window.HudPanels.showCatchCard(st.log[0], true);
-      say('🎉 LEGENDARY Golden Koi — 2.8 kg, worth 438 coins! Caught: 8 today!');
+      say('🎉 LEGENDARY Golden Koi 2.8kg — 438🪙 + combo bonus! Event 2/3!');
     } else if (mode === 2) {
       // Reel mini-game: fish fighting at the surface, tension in the green.
       st.coins = 342; st.caught = 6; st.earnedToday = 156; st.dayTime = 0.5;
       st.log = [makeLogEntry('pike', 3.2, 118), makeLogEntry('trout', 1.9, 58),
                 makeLogEntry('bluegill', 0.6, 24), makeLogEntry('perch', 0.8, 21)];
       st.quests[0].progress = 5; st.quests[2].progress = 156;
+      st.combo = 2; st.bestCombo = 2;
+      st.event = { kind: 'surge', name: 'LEGENDARY SURGE', icon: '🌟', timer: 41, duration: 60,
+                   caught: 0, target: 1, reward: 350, desc: 'Catch a RARE+ fish!' };
       applySpotVisuals(); refreshAll();
       window.Casting.stageReeling(window.FishData.speciesById('pike'),
-        new THREE.Vector3(1.2, 0.35, -1.2));
+        new THREE.Vector3(1.6, 0.4, -1.2));
       say('🎣 HOLD to reel — keep tension in the GREEN zone! Reel 55%');
     } else if (mode === 3) {
       // Shop modal + catch log with today's prices and values.
@@ -173,11 +192,13 @@
       st.quests[0].progress = 5; st.quests[0].done = true;
       st.quests[1].progress = 1; st.quests[1].done = true;
       st.quests[2].progress = 300; st.quests[2].done = true;
+      st.combo = 4; st.bestCombo = 4; st.record = { name: 'Sunset Tuna', kg: 4.1 };
+      st.log[0].combo = 4; st.log[0].comboBonus = 114;
       applySpotVisuals(); refreshAll();
       window.Casting.stageLiftedCatch(window.FishData.speciesById('salmon'),
-        new THREE.Vector3(0.6, 3.0, -0.5));
+        new THREE.Vector3(1.6, 3.2, -0.5));
       window.HudPanels.showCatchCard(st.log[0], true);
-      say('🌇 Sunset Falls — EPIC Sunset Salmon, 4.1 kg, worth 318 coins!');
+      say('🌇 Sunset Strait — EPIC Sunset Tuna, 4.1 kg, worth 318 coins!');
     }
   }
 

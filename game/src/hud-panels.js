@@ -13,10 +13,10 @@
     '#game-canvas canvas{display:block}',
     '.panel{background:linear-gradient(160deg,rgba(6,60,86,.92),rgba(8,90,110,.9));border:3px solid #ffd60a;',
     'border-radius:14px;color:#fff;box-shadow:0 6px 18px rgba(0,40,60,.45)}',
-    '#top-bar{position:fixed;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;',
+    '#top-bar{position:fixed;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;',
     'padding:8px 16px;z-index:20;white-space:nowrap}',
-    '#game-title{font-size:27px;font-weight:900;color:#ffd60a;text-shadow:2px 2px 0 #b45309;letter-spacing:.5px}',
-    '.stat{font-size:19px;font-weight:800;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);',
+    '#game-title{font-size:23px;font-weight:900;color:#ffd60a;text-shadow:2px 2px 0 #b45309;letter-spacing:.5px}',
+    '.stat{font-size:16.5px;font-weight:800;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.45);',
     'border-radius:10px;padding:4px 11px}',
     '.stat b{color:#ffe66d}',
     '#quest-panel{position:fixed;top:78px;left:12px;width:248px;padding:11px 13px;z-index:15}',
@@ -33,7 +33,7 @@
     '.log-row.sold{opacity:.55}',
     '#log-total{font-size:16.5px;font-weight:900;color:#ffd60a;margin-top:8px;text-align:center;',
     'background:rgba(255,214,10,.16);border-radius:9px;padding:5px}',
-    '#shop-strip{position:fixed;right:12px;top:402px;width:262px;padding:8px 12px;z-index:14;font-size:14.5px;font-weight:800;line-height:1.5}',
+    '#shop-strip{position:fixed;right:12px;top:478px;width:262px;padding:8px 12px;z-index:14;font-size:14.5px;font-weight:800;line-height:1.5}',
     '#shop-strip .price{color:#ffe66d;float:right}',
     '#bottom-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;display:flex;gap:12px;',
     'align-items:stretch;padding:10px 14px;z-index:20;max-width:98vw}',
@@ -63,7 +63,7 @@
     'font-size:118px;font-weight:900;color:#e63946;text-shadow:4px 4px 0 #ffd60a,8px 8px 0 rgba(0,0,0,.35);',
     'transition:transform .12s;pointer-events:none}',
     '#bite-sign.show{transform:translate(-50%,-50%) scale(1) rotate(-6deg)}',
-    '#catch-card{position:fixed;left:31%;top:56%;transform:translate(-50%,-50%) scale(0);z-index:28;width:330px;',
+    '#catch-card{position:fixed;left:24.5%;top:56%;transform:translate(-50%,-50%) scale(0);z-index:28;width:312px;',
     'padding:16px 20px;text-align:center;transition:transform .25s;background:linear-gradient(165deg,#fff7d6,#ffe3a3);',
     'border:4px solid #ff8c00;border-radius:18px;color:#5b3a00;box-shadow:0 14px 34px rgba(0,0,0,.4)}',
     '#catch-card.show{transform:translate(-50%,-50%) scale(1) rotate(-2deg)}',
@@ -88,7 +88,19 @@
     '#btn-close-shop{margin:14px auto 0;display:block}',
     '#paused-veil{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;',
     'background:rgba(4,40,60,.5);font-size:52px;font-weight:900;color:#ffd60a;text-shadow:3px 3px 0 #000}',
-    '#paused-veil.show{display:flex}'
+    '#paused-veil.show{display:flex}',
+    '#event-banner{position:fixed;top:158px;left:50%;transform:translateX(-50%) scale(0);z-index:26;',
+    'font-size:21px;font-weight:900;color:#fff;text-align:center;padding:8px 22px;max-width:62vw;border-radius:16px;',
+    'background:linear-gradient(90deg,#e63946,#ff9e00,#f15bb5);border:3.5px solid #fff;',
+    'box-shadow:0 10px 28px rgba(0,0,0,.45);text-shadow:2px 2px 0 rgba(0,0,0,.4);transition:transform .22s;white-space:nowrap}',
+    '#event-banner.show{transform:translateX(-50%) scale(1)}',
+    '#event-banner .ev-bar{height:10px;background:rgba(0,0,0,.4);border-radius:6px;margin-top:6px;overflow:hidden}',
+    '#event-banner .ev-fill{height:100%;background:#fff;border-radius:6px}',
+    '#stat-combo{background:linear-gradient(180deg,#f15bb5,#9b5de5);border-color:#ffd60a}',
+    '.confetti{position:fixed;width:11px;height:16px;z-index:29;pointer-events:none;border-radius:3px}',
+    '@keyframes confetti-fall{to{transform:translateY(340px) rotate(640deg);opacity:0}}',
+    '@keyframes pop-in{0%{transform:scale(.6)}55%{transform:scale(1.14)}100%{transform:scale(1)}}',
+    '.pop{animation:pop-in .35s ease}'
   ].join('\n');
 
   function h(tag, id, cls, html) {
@@ -105,13 +117,14 @@
     document.head.appendChild(style);
 
     var top = h('div', 'top-bar', 'panel');
-    top.appendChild(h('div', 'game-title', '', '🎣 Sunny Cove Fishing'));
+    top.appendChild(h('div', 'game-title', '', '⚓ Sunset Sea Fishing'));
     top.appendChild(h('div', 'stat-coins', 'stat', '🪙 Coins <b>120</b>'));
     top.appendChild(h('div', 'stat-caught', 'stat', '🐟 Caught: <b>3</b>'));
     top.appendChild(h('div', 'stat-spot', 'stat', '📍 <b>Sunny Cove</b>'));
     top.appendChild(h('div', 'stat-clock', 'stat', '☀️ <b>08:38</b>'));
     top.appendChild(h('div', 'stat-weather', 'stat', '🌤️ <b>Sunny</b>'));
     top.appendChild(h('div', 'stat-level', 'stat', '⭐ Lv <b>1</b>'));
+    top.appendChild(h('div', 'stat-combo', 'stat', '🔥 Combo <b>x0</b>'));
     document.body.appendChild(top);
 
     var questPanel = h('div', 'quest-panel', 'panel', '<h3>🏆 Daily Quests</h3><div id="quest-list"></div><div id="gear-line"></div>');
@@ -123,13 +136,14 @@
     var strip = h('div', 'shop-strip', 'panel');
     document.body.appendChild(strip);
 
+    document.body.appendChild(h('div', 'event-banner', '', ''));
     document.body.appendChild(h('div', 'message', '', ''));
     document.body.appendChild(h('div', 'bite-sign', '', '!'));
 
     var card = h('div', 'catch-card', '',
       '<div class="new">★ NEW CATCH ★</div><div id="catch-name">Golden Koi</div>' +
       '<div id="catch-rarity">LEGENDARY</div><div id="catch-stats">2.8 kg</div>' +
-      '<div id="catch-value">+420 🪙 value</div>');
+      '<div id="catch-value">+420 🪙 value</div><div id="catch-bonus"></div>');
     document.body.appendChild(card);
 
     var bottom = h('div', 'bottom-bar', 'panel');
@@ -198,7 +212,7 @@
 
     ['stat-coins','stat-caught','stat-spot','stat-clock','stat-weather','stat-level','quest-list',
      'gear-line','log-list','log-total','shop-strip','message','bite-sign','catch-card','catch-name',
-     'catch-rarity','catch-stats','catch-value','power-fill','power-num','tension-fill','tension-num',
+     'catch-rarity','catch-stats','catch-value','catch-bonus','stat-combo','event-banner','power-fill','power-num','tension-fill','tension-num',
      'reel-fill','reel-num','shop-modal','shop-coins','shop-upgrades','shop-bait','shop-spots',
      'btn-cast','btn-mute','paused-veil'].forEach(function (id) { el[id] = document.getElementById(id); });
   }
@@ -216,6 +230,17 @@
     el['stat-clock'].innerHTML = window.ShopQuests.timeLabel() + ' <b>' + window.ShopQuests.clockLabel() + '</b> · Day ' + st.day;
     el['stat-weather'].innerHTML = (st.weather === 'Light Rain' ? '🌧️' : st.weather === 'Breezy' ? '🍃' : '🌤️') + ' <b>' + st.weather + '</b>';
     el['stat-level'].innerHTML = '⭐ Lv <b>' + st.level + '</b>';
+    el['stat-combo'].innerHTML = '🔥 Combo <b>x' + st.combo + '</b>';
+    if (st.event) {
+      var ev = st.event;
+      el['event-banner'].innerHTML = ev.icon + ' EVENT: ' + ev.name + ' — ' + ev.desc +
+        ' <b>' + ev.caught + '/' + ev.target + '</b> · ⏱ ' + Math.ceil(ev.timer) + 's · 🏆 +' + ev.reward + '🪙' +
+        '<div class="ev-bar"><div class="ev-fill" style="width:' +
+        Math.max(0, ev.timer / ev.duration * 100) + '%"></div></div>';
+      el['event-banner'].classList.add('show');
+    } else {
+      el['event-banner'].classList.remove('show');
+    }
 
     el['quest-list'].innerHTML = st.quests.map(function (q) {
       var pct = Math.min(100, q.progress / q.target * 100);
@@ -236,7 +261,8 @@
     }).join('');
     el['log-list'].innerHTML = rows || '<div class="log-row"><span>No fish yet — cast!</span></div>';
     el['log-total'].innerHTML = '💰 Fish to sell: ' + window.ShopQuests.inventoryValue() +
-      ' 🪙 · Earned today: ' + st.earnedToday + ' 🪙';
+      ' 🪙 · Earned today: ' + st.earnedToday + ' 🪙' +
+      '<br>🏅 Record: ' + st.record.name + ' ' + st.record.kg.toFixed(1) + 'kg · 🔥 Best combo x' + st.bestCombo;
 
     var nextRod = st.upgrades.rod < 3 ? up.rod.prices[st.upgrades.rod + 1] + ' 🪙' : 'MAX';
     var nextBoat = st.upgrades.boat < 3 ? up.boat.prices[st.upgrades.boat + 1] + ' 🪙' : 'MAX';
@@ -315,13 +341,37 @@
       catchObj.rarity === 'Epic' ? '#9333ea' : catchObj.rarity === 'Rare' ? '#0284c7' : '#059669';
     el['catch-stats'].textContent = '⚖️ ' + catchObj.kg.toFixed(1) + ' kg';
     el['catch-value'].textContent = '💰 Worth ' + catchObj.value + ' coins';
+    el['catch-bonus'].innerHTML =
+      (catchObj.combo >= 2 ? '🔥 COMBO x' + catchObj.combo + ' +' + catchObj.comboBonus + '🪙 bonus' : '') +
+      (catchObj.newRecord ? '<br>🏅 NEW RECORD!' : '');
+    el['catch-bonus'].style.cssText = 'font-size:19px;font-weight:900;color:#c2185b;margin-top:4px';
     el['catch-card'].classList.add('show');
+    burstConfetti(catchObj.rarity);
     if (catchCardTimer) clearTimeout(catchCardTimer);
     if (!sticky) catchCardTimer = setTimeout(function () {
       el['catch-card'].classList.remove('show');
     }, 2800);
   }
   function hideCatchCard() { el['catch-card'].classList.remove('show'); }
+
+  // Kinetic confetti burst over the catch card (sulap-motion style).
+  function burstConfetti(rarity) {
+    var colors = ['#ffd60a', '#f15bb5', '#06d6a0', '#4cc9f0', '#ff7b54', '#c77dff'];
+    var n = rarity === 'Legendary' ? 42 : rarity === 'Epic' ? 30 : 18;
+    for (var i = 0; i < n; i++) {
+      var piece = document.createElement('div');
+      piece.className = 'confetti';
+      piece.style.left = (24 + Math.random() * 30) + '%';
+      piece.style.top = (34 + Math.random() * 12) + '%';
+      piece.style.background = colors[i % colors.length];
+      piece.style.animation = 'confetti-fall ' + (1.1 + Math.random() * 0.9) + 's ease-in forwards';
+      document.body.appendChild(piece);
+      (function (node) { setTimeout(function () { node.remove(); }, 2200); })(piece);
+    }
+    el['stat-coins'].classList.remove('pop');
+    void el['stat-coins'].offsetWidth;
+    el['stat-coins'].classList.add('pop');
+  }
 
   function refreshMeters(castState) {
     el['power-fill'].style.width = castState.power + '%';
